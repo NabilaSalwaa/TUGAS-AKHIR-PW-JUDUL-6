@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+                        .footer-contact a[href^="mailto"] {
+                            color: #2d8cf0;
+                        }
+                        .footer-contact a[href*="instagram"] {
+                            color: #e4405f;
+                        }
+                        .footer-contact a[href*="linkedin"] {
+                            color: #0077b5;
+                        }
+                        .dark-theme .footer-contact a[href^="mailto"] {
+                            color: #2d8cf0;
+                        }
+                        .dark-theme .footer-contact a[href*="instagram"] {
+                            color: #e4405f;
+                        }
+                        .dark-theme .footer-contact a[href*="linkedin"] {
+                            color: #0077b5;
+                        }
+                        .dark-theme .last-updated {
+                            color: #fff !important;
+                        }
+                .share-options {
+                    display: none;
+                }
+                .share-options:not(.hidden) {
+                    display: block;
+                }
+                .share-choice {
+                    background: none;
+                    border: none;
+                    padding: 7px 0;
+                    font-size: 1rem;
+                    cursor: pointer;
+                    width: 100%;
+                    text-align: left;
+                    border-radius: 6px;
+                    transition: background 0.2s;
+                }
+                .share-choice:hover {
+                    background: #e0eafc;
+                }
+        :root {
+            --primary-color: #2d8cf0;
+            --secondary-color: #1e6bb8;
+            --background-gradient: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            --background-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --border-radius: 16px;
+            --box-shadow: 0 6px 18px rgba(44, 62, 80, 0.12);
+            --transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+        }
+
+        .dark-theme {
+            --primary-color: #2d8cf0;
+            --secondary-color: #1e6bb8;
+            --background-gradient: linear-gradient(135deg, #23243a 0%, #1a1a2e 100%);
+            --background-color: #1a1a2e;
+            --card-bg: #16213e;
+            --text-color: #e6e6e6;
+            --box-shadow: 0 6px 18px rgba(44, 62, 80, 0.25);
+            --highlight-color: #111;
+            --section-title-color: #111;
+            --label-color: #111;
+        }
+
+        .dark-theme .favorites-title,
+        .dark-theme .history-title,
+        .dark-theme .section-title {
+            color: var(--section-title-color) !important;
+        }
+        .dark-theme .detail-label {
+            color: #fff !important;
+        }
+        .dark-theme .toggle-container span,
+        .dark-theme .toggle-container .fa-moon,
+        .dark-theme .toggle-container .fa-temperature-low {
+            color: var(--highlight-color) !important;
+        }
+        .dark-theme .fa-star {
+            color: gold !important;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--background-gradient);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.7);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 32px 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .app-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 2px 8px rgba(44,62,80,0.08);
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 0 6px 18px rgba(44,62,80,0.18);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .search-box {
+            flex: 1;
+            padding: 14px 18px;
+            border: 2px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            font-size: 1.08rem;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            box-shadow: 0 2px 8px rgba(44,62,80,0.06);
+        }
+
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border: 1px solid #ddd;
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: var(--box-shadow);
+        }
+
+        .autocomplete-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+
+        .autocomplete-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .dark-theme .autocomplete-item:hover {
+            background-color: #2a2a4a;
+        }
+
+        .favorites-container {
+            margin-bottom: 30px;
+        }
+
+        .favorites-title {
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .favorites-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .favorite-item {
+            background-color: var(--card-bg);
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+        }
+
+        .favorite-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .current-weather {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .current-weather {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .weather-main {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .location {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timestamp {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .dark-theme .timestamp {
+            color: #aaa;
+        }
+
+        .temperature {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .weather-description {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .weather-icon {
+            font-size: 80px;
+            color: var(--primary-color);
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px;
+            background-color: rgba(52, 152, 219, 0.1);
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 10px rgba(44,62,80,0.18);
+            border: 2px solid rgba(44,62,80,0.18);
+        }
+        .dark-theme .detail-item {
+            background-color: #1a1a2e;
+            color: #fff;
+            border: 2px solid #222;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.35);
+        }
+        .dark-theme .detail-value {
+            color: #fff;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .forecast-container {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .forecast-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+
+        .forecast-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .forecast-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .forecast-date {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .forecast-icon {
+            font-size: 50px;
+            margin: 10px auto;
+            color: var(--primary-color);
+        }
+
+        .forecast-temp {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .temp-max {
+            font-weight: 700;
+        }
+
+        .temp-min {
+            color: #666;
+        }
+
+        .dark-theme .temp-min {
+            color: #aaa;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(52, 152, 219, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error-message {
+            background-color: #ffe6e6;
+            color: #d63031;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .dark-theme .error-message {
+            background-color: #4a1c1c;
+            color: #ff7675;
+        }
+
+        .last-updated {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .dark-theme .last-updated {
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="greeting" style="text-align:center; font-size:1.1rem; margin-bottom:18px; color:var(--primary-color); font-weight:500;"></div>
+        <header>
+            <h1 class="app-title"><i class="fas fa-cloud-sun"></i> Weather Dashboard</h1>
+            <div class="controls">
+                <div class="toggle-container">
+                    <span><i class="fas fa-temperature-low"></i> °C</span>
+                    <label class="switch">
+                        <input type="checkbox" id="unitToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span>°F</span>
+                </div>
+                <div class="toggle-container">
+                    <span><i class="fas fa-sun"></i></span>
+                    <label class="switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span><i class="fas fa-moon"></i></span>
+                </div>
+                <button id="refreshBtn"><i class="fas fa-sync-alt"></i> Refresh</button>
+            </div>
+        </header>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-box" placeholder="Search for a city...">
+            <button id="searchBtn"><i class="fas fa-search"></i> Search</button>
+            <div id="autocompleteList" class="autocomplete-list hidden"></div>
+        </div>
+
+        <div style="display: flex; gap: 18px; margin-bottom: 10px; flex-wrap: wrap; align-items: flex-start;">
+            <div class="history-container" style="flex:1; min-width:180px;">
+                <h3 class="history-title" style="font-size:1rem; margin-bottom:6px;"><i class="fas fa-history"></i> Riwayat Pencarian</h3>
+                <div id="historyList" class="history-list" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+            <div class="favorites-container" style="flex:1; min-width:180px;">
+                <h3 class="favorites-title" style="font-size:1rem; margin-bottom:6px;"><i class="fas fa-star"></i> Favorite Cities</h3>
+                <div id="favoritesList" class="favorites-list" style="display:flex; gap:6px; flex-wrap:wrap;"></div>
+            </div>
+        </div>
+
+        <div id="loadingIndicator" class="loading hidden">
+            <div class="loading-spinner"></div>
+            Loading weather data...
+        </div>
+
+        <div id="currentWeather" class="current-weather hidden" style="display:flex; flex-direction:column; gap:18px;">
+            <div style="display:flex; gap:18px; flex-wrap:wrap; align-items:stretch;">
+                <div class="weather-main" style="flex:2; min-width:220px; background:var(--card-bg); border-radius:var(--border-radius); box-shadow:var(--box-shadow); padding:24px 18px; display:flex; flex-direction:column; justify-content:center;">
+                    <div class="location" style="font-size:1.3rem; font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:10px;">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span id="locationName">-</span>
+                        <button id="favoriteBtn" style="background: none; color: gold; padding: 0; font-size: 1.5rem;">
+                            <i class="far fa-star"></i>
+                        </button>
+                        <button id="shareBtn" style="background: none; color: #2d8cf0; padding: 0; font-size: 1.5rem; margin-left:8px;" title="Share cuaca">
+                            <i class="fas fa-share-alt"></i>
+                        </button>
+                        <div id="shareOptions" class="share-options hidden" style="position:absolute; z-index:999; background:#fff; border-radius:10px; box-shadow:0 2px 12px rgba(44,62,80,0.12); padding:10px 18px; top:40px; right:0; min-width:180px;">
+                            <div style="font-weight:600; margin-bottom:8px;">Bagikan ke:</div>
+                            <button class="share-choice" data-type="wa" style="margin-bottom:6px;"><i class="fab fa-whatsapp" style="color:#25d366;"></i> WhatsApp</button>
+                            <button class="share-choice" data-type="email" style="margin-bottom:6px;"><i class="fas fa-envelope" style="color:#2d8cf0;"></i> Email</button>
+                            <button class="share-choice" data-type="tg" style="margin-bottom:6px;"><i class="fab fa-telegram" style="color:#0088cc;"></i> Telegram</button>
+                            <button class="share-choice" data-type="copy"><i class="fas fa-link" style="color:#888;"></i> Copy Link</button>
+                        </div>
+                    </div>
+                    <div id="timestamp" class="timestamp" style="margin-bottom:8px;">-</div>
+                    <div class="temperature" style="font-size:2.8rem; font-weight:700; margin-bottom:8px; display:flex; align-items:flex-end; gap:8px;">
+                        <span id="temperatureValue">-</span>
+                        <span id="temperatureUnit">°C</span>
+                    </div>
+                    <div class="weather-description" style="font-size:1.1rem; margin-bottom:8px; display:flex; align-items:center; gap:10px;">
+                        <i id="weatherIcon" class="weather-icon fas fa-sun"></i>
+                        <span id="weatherDescription">-</span>
+                    </div>
+                    <div id="extremeNotif" class="error-message hidden" style="margin-top:10px;"></div>
+                </div>
+                <div class="weather-details" style="flex:1; min-width:180px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                    <div class="detail-item" style="background:rgba(44,62,80,0.07); border-radius:var(--border-radius); padding:16px; display:flex; flex-direction:column; align-items:center;">
+                        <span class="detail-label"><i class="fas fa-tint"></i> Humidity</span>
+                        <span id="humidityValue" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item" style="background:rgba(44,62,80,0.07); border-radius:var(--border-radius); padding:16px; display:flex; flex-direction:column; align-items:center;">
+                        <span class="detail-label"><i class="fas fa-wind"></i> Wind Speed</span>
+                        <span id="windSpeedValue" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item" style="background:rgba(44,62,80,0.07); border-radius:var(--border-radius); padding:16px; display:flex; flex-direction:column; align-items:center;">
+                        <span class="detail-label"><i class="fas fa-compress-alt"></i> Pressure</span>
+                        <span id="pressureValue" class="detail-value">-</span>
+                    </div>
+                    <div class="detail-item" style="background:rgba(44,62,80,0.07); border-radius:var(--border-radius); padding:16px; display:flex; flex-direction:column; align-items:center;">
+                        <span class="detail-label"><i class="fas fa-eye"></i> Visibility</span>
+                        <span id="visibilityValue" class="detail-value">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="forecast-container" style="margin-bottom:30px;">
+            <h3 class="section-title" style="font-size:1.3rem; margin-bottom:18px; display:flex; align-items:center; gap:10px;"><i class="fas fa-calendar-alt"></i> 5-Day Forecast</h3>
+            <div id="forecastCards" class="forecast-cards" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:18px;"></div>
+        </div>
+
+        <div id="lastUpdated" class="last-updated">Last updated: -</div>
+    </div>
+
+    <script src="script.js"></script>
+    </div>
+    <footer style="text-align:center; margin-top:32px; font-size:1rem; color:#888;">
+    <footer class="footer-bar">
+        <div class="footer-content">
+            <div class="footer-title">Weather Dashboard</div>
+            <div class="footer-owner">&copy; 2025 Nabila Salwa Alghaida</div>
+            <div class="footer-contact" style="display:flex; flex-wrap:wrap; justify-content:center; gap:18px; margin-top:8px;">
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <i class="fas fa-envelope" style="color:#2d8cf0; font-size:1rem;"></i>
+                    <a href="mailto:nabilasalwaal2105@gmail.com">nabilasalwaal2105@gmail.com</a>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <i class="fab fa-instagram" style="color:#e4405f; font-size:1rem;"></i>
+                    <a href="https://instagram.com/nabilaalghaidaa_" target="_blank">@nabilaalghaidaa_</a>
+                </div>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <a href="https://www.linkedin.com/in/nabila-salwa-alghaida-948009294" target="_blank" title="LinkedIn" style="display:inline-flex; align-items:center;">
+                        <i class="fab fa-linkedin" style="font-size:1.1rem; color:#0077b5;"></i>
+                        <span style="margin-left:2px;">Nabila Salwa Alghaida</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
